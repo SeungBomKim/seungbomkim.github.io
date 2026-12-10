@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>FitClip</title>
+<style>
+  :root { --navy:#0F172A; --slate:#1E293B; --high:#273449; --border:#334155; --lime:#CCFF00; --cyan:#00F2FF;
+          --text:#F1F5F9; --sub:#94A3B8; --muted:#64748B; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--navy); color: var(--text);
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", sans-serif; line-height: 1.5; }
+  main { max-width: 560px; margin: 0 auto; padding: 28px 20px 48px; }
+  .bar { height: 6px; background: linear-gradient(90deg, var(--cyan), var(--lime)); }
+  .brand { color: var(--cyan); font-weight: 800; font-size: 20px; letter-spacing: .2px; }
+  h1 { font-size: 22px; margin: 10px 0 6px; }
+  p.hint { color: var(--sub); font-size: 14px; margin: 0 0 20px; }
+  .card { background: var(--slate); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+  .card h2 { font-size: 16px; margin: 0 0 8px; }
+  .plan { color: var(--sub); font-size: 14px; margin: 2px 0; }
+  .clip { margin: 10px 0 0; }
+  .clip a { color: var(--cyan); font-weight: 600; text-decoration: none; word-break: break-word; }
+  .meta { color: var(--muted); font-size: 12px; }
+  .note { color: var(--sub); font-size: 13px; margin: 2px 0 0 10px; }
+  .btn { display: block; text-align: center; padding: 14px; border-radius: 14px; font-weight: 700; font-size: 16px;
+         text-decoration: none; margin-top: 12px; }
+  .primary { background: var(--lime); color: var(--navy); }
+  .secondary { background: var(--high); color: var(--text); }
+  .error { color: var(--sub); }
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<main>
+  <div class="brand">FitClip</div>
+  <div id="app"></div>
+</main>
+<script>
+// 공유 링크의 # 뒤에 담긴 내용(압축한 JSON)을 이 기기 안에서만 풀어 보여 준다. 서버로 보내지 않는다.
+(function () {
+  var ko = (navigator.language || "").toLowerCase().indexOf("ko") === 0;
+  var T = ko ? {
+    title: "FitClip으로 받은 내용", hint: "FitClip 앱에서 열면 내 영감함과 오늘 운동으로 바로 가져올 수 있어요.",
+    open: "FitClip 앱에서 열기", install: "FitClip 설치하기", session: "운동", sections: "구간",
+    correction: "교정 포인트", broken: "링크를 읽을 수 없어요. 보내는 중에 잘렸을 수 있어요.", old: "이 브라우저에서는 미리보기를 볼 수 없어요. 앱에서 열어 주세요."
+  } : {
+    title: "Shared with you on FitClip", hint: "Open it in the FitClip app to add these to your clips and today's workout.",
+    open: "Open in FitClip", install: "Get FitClip", session: "Workout", sections: "Sections",
+    correction: "Correction", broken: "Couldn't read this link. It may have been cut off when it was sent.", old: "This browser can't show the preview. Open it in the app."
+  };
+  if (ko) document.documentElement.lang = "ko";
+  var PLAY = "https://play.google.com/store/apps/details?id=com.fitclip.app";
+  var data = location.hash.replace(/^#/, "");
+  var app = document.getElementById("app");
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function fmt(s) { var m = Math.floor(s / 60), r = s % 60; return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r; }
+  function buttons() {
+    if (data) {
+      var open = el("a", "btn primary", T.open);
+      open.href = "intent://import/" + data + "#Intent;scheme=fitclip;package=com.fitclip.app;S.browser_fallback_url=" + encodeURIComponent(PLAY) + ";end";
+      app.appendChild(open);
+    }
+    var get = el("a", "btn secondary", T.install);
+    get.href = PLAY;
+    app.appendChild(get);
+  }
+  function clip(c, parent, refNote) {
+    var box = el("div", "clip");
+    var a = el("a", null, c.t || c.u);
+    if (/^https?:\/\//.test(c.u)) { a.href = c.u; a.target = "_blank"; a.rel = "noopener noreferrer"; }
+    box.appendChild(a);
+    var meta = [];
+    if (c.s) meta.push("#" + c.s);
+    (c.g || []).forEach(function (g) { meta.push("#" + g); });
+    if (c.n && c.n.length) meta.push(T.sections + " " + c.n.length);
+    if (meta.length) box.appendChild(el("div", "meta", meta.join(" · ")));
+    (c.n || []).forEach(function (n) {
+      box.appendChild(el("div", "note", "▶ " + fmt(n[0]) + (n[1] >= 0 ? " ~ " + fmt(n[1]) : "") + (n[2] ? "  " + n[2] : "")));
+    });
+    if (refNote) box.appendChild(el("div", "note", "↳ " + refNote));
+    parent.appendChild(box);
+  }
+  function render(p) {
+    app.appendChild(el("h1", null, T.title));
+    app.appendChild(el("p", "hint", T.hint));
+    (p.w || []).forEach(function (w, i) {
+      var card = el("div", "card");
+      card.appendChild(el("h2", null, w.t || (T.session + " " + (i + 1))));
+      (w.p || []).forEach(function (x) { card.appendChild(el("div", "plan", "○ " + x)); });
+      (w.c || []).forEach(function (c) { clip(c, card, c.rn); });
+      if (w.r) card.appendChild(el("div", "plan", T.correction + ": " + w.r));
+      app.appendChild(card);
+    });
+    if (p.c && p.c.length) {
+      var card = el("div", "card");
+      p.c.forEach(function (c) { clip(c, card); });
+      app.appendChild(card);
+    }
+    buttons();
+  }
+  function fail(msg) { app.appendChild(el("p", "error", msg)); buttons(); }
+
+  if (!data) return fail(T.broken);
+  if (typeof DecompressionStream === "undefined") return fail(T.old);
+  try {
+    var b64 = data.replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    var bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"));
+    new Response(stream).text().then(function (s) { render(JSON.parse(s)); }).catch(function () { fail(T.broken); });
+  } catch (e) { fail(T.broken); }
+})();
+</script>
+</body>
+</html>

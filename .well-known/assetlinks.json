@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.fitclip.app",
+      "sha256_cert_fingerprints": [
+        "51:9B:72:3F:37:64:15:AD:D9:4C:D9:FE:5F:12:E8:CB:9D:18:EC:6B:DB:6B:32:71:BC:81:13:F5:E6:11:89:7F"
+      ]
+    }
+  }
+]
