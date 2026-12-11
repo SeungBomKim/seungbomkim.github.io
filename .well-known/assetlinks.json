@@ -3,9 +3,10 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "com.fitclip.app",
+      "package_name": "com.gfworks.fitclip",
       "sha256_cert_fingerprints": [
-        "51:9B:72:3F:37:64:15:AD:D9:4C:D9:FE:5F:12:E8:CB:9D:18:EC:6B:DB:6B:32:71:BC:81:13:F5:E6:11:89:7F"
+        "51:9B:72:3F:37:64:15:AD:D9:4C:D9:FE:5F:12:E8:CB:9D:18:EC:6B:DB:6B:32:71:BC:81:13:F5:E6:11:89:7F",
+        "EE:2A:F0:B7:2B:BB:A2:3C:B8:F5:85:5A:A2:E7:D1:60:6C:5E:90:95:FA:93:C7:8C:73:68:DF:A8:9F:30:91:DA"
       ]
     }
   }

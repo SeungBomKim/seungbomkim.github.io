@@ -50,7 +50,7 @@
     correction: "Correction", broken: "Couldn't read this link. It may have been cut off when it was sent.", old: "This browser can't show the preview. Open it in the app."
   };
   if (ko) document.documentElement.lang = "ko";
-  var PLAY = "https://play.google.com/store/apps/details?id=com.fitclip.app";
+  var PLAY = "https://play.google.com/store/apps/details?id=com.gfworks.fitclip";
   var data = location.hash.replace(/^#/, "");
   var app = document.getElementById("app");
 
@@ -64,7 +64,7 @@
   function buttons() {
     if (data) {
       var open = el("a", "btn primary", T.open);
-      open.href = "intent://import/" + data + "#Intent;scheme=fitclip;package=com.fitclip.app;S.browser_fallback_url=" + encodeURIComponent(PLAY) + ";end";
+      open.href = "intent://import/" + data + "#Intent;scheme=fitclip;package=com.gfworks.fitclip;S.browser_fallback_url=" + encodeURIComponent(PLAY) + ";end";
       app.appendChild(open);
     }
     var get = el("a", "btn secondary", T.install);
